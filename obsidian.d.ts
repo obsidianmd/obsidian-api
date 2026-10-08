@@ -10926,7 +10926,7 @@ export class Workspace extends Events {
     getGroupLeaves(group: string): WorkspaceLeaf[];
 
     /**
-     * Get the most recently active leaf in a given workspace root. Useful for interacting with the leaf in the root split while a sidebar leaf might be active.
+     * Get the most recently active leaf in a given workspace root. Useful for interacting with the leaf in the root split while a sidedock leaf might be active.
      * @param root The root to search. If not provided, the `rootSplit` and pop-out windows are searched.
      * @returns The leaf, or `null` if there is none.
      * @public
@@ -10934,14 +10934,14 @@ export class Workspace extends Events {
      */
     getMostRecentLeaf(root?: WorkspaceParent): WorkspaceLeaf | null;
     /**
-     * Create a new leaf inside the left sidebar.
+     * Create a new leaf inside the left sidedock.
      * @param split Whether to create the leaf in a new tab group instead of as a new tab in the existing one.
      * @public
      * @since 0.9.7
      */
     getLeftLeaf(split: boolean): WorkspaceLeaf | null;
     /**
-     * Create a new leaf inside the right sidebar.
+     * Create a new leaf inside the right sidedock.
      * @param split Whether to create the leaf in a new tab group instead of as a new tab in the existing one.
      * @public
      * @since 0.9.7
@@ -10991,7 +10991,7 @@ export class Workspace extends Events {
      */
     iterateRootLeaves(callback: (leaf: WorkspaceLeaf) => any): void;
     /**
-     * Iterate through all leaves, including main area leaves, floating leaves, and sidebar leaves.
+     * Iterate through all leaves, including main area leaves, floating leaves, and sidedock leaves.
      * @param callback Called for each leaf.
      * @public
      * @since 0.9.7
@@ -11013,7 +11013,7 @@ export class Workspace extends Events {
     detachLeavesOfType(viewType: string): void;
 
     /**
-     * Bring a given leaf to the foreground. If the leaf is in a sidebar, the sidebar will be uncollapsed.
+     * Bring a given leaf to the foreground. If the leaf is in a sidedock, the sidedock will be uncollapsed.
      * `await` this function to ensure your view has been fully loaded and is not deferred.
      * @param leaf The leaf.
      * @public
