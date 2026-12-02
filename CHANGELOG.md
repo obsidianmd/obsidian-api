@@ -245,12 +245,32 @@ fuzzy(text);
 - New `Plugin#removeCommand`, for plugins that let the user create commands.
 - `SuggestModal#selectActiveSuggestion` is now public. Use it to give your modal another hotkey that picks the selected item.
 
+## [v1.7.1](https://obsidian.md/changelog/2024-08-27-desktop-v1.7.1/)
+
+_Early access: 2024-08-27. Public: 2024-10-16 (v1.7.4)_
+
+- Installing a plugin now strips its inline source maps, so it is smaller and loads faster.
+
 ## [v1.7.0](https://obsidian.md/changelog/2024-08-08-desktop-v1.7.0/)
 
 _Early access: 2024-08-08. Public: 2024-10-16 (v1.7.4)_
 
 - Fixed `FileSystemAdapter#rmdir(dirPath, false)` always throwing an error for an empty folder.
 - The container of a Markdown embed now has a `data-type` attribute with the subpath type.
+
+## [v1.6.6](https://obsidian.md/changelog/2024-07-09-desktop-v1.6.6/)
+
+_Early access: 2024-07-09. Public: 2024-07-18 (v1.6.7)_
+
+- New `FileManager#trashFile` deletes a file the way the user chose in settings: to the system trash or to the `.trash` folder. Use it instead of `Vault#trash` and `Vault#delete`.
+- New `Vault#getAllFolders`.
+
+## [v1.6.0](https://obsidian.md/changelog/2024-05-09-desktop-v1.6.0/)
+
+_Early access: 2024-05-09. Public: 2024-06-07 (v1.6.2)_
+
+- The global `app` was removed from the types. It was already deprecated. Use `this.app` in your plugin, and pass it on to the code that needs it.
+- `app.emulateMobile` now behaves more like a real device. For example, using a Node.js library shows a notice, so you can find such code before your users do.
 
 ## [v1.5.11](https://obsidian.md/changelog/2024-03-19-desktop-v1.5.11/)
 
@@ -283,6 +303,21 @@ This is now the standard way to find where the frontmatter ends and where the co
 
 If your plugin saves attachments, use this function. It returns a safe path and respects the user's attachment settings.
 
+## [v1.5.1](https://obsidian.md/changelog/2023-11-29-desktop-v1.5.1/)
+
+_Early access: 2023-11-29. Public: 2023-12-26 (v1.5.3)_
+
+- **Breaking:** the legacy editor [was removed in 1.5.0](https://obsidian.md/blog/goodbye-legacy-editor/), and its API is now gone from the types: `MarkdownSourceView`, `Plugin#registerCodeMirror`, `Workspace#iterateCodeMirrors` and the `codemirror` event. Use `Plugin#registerEditorExtension` and the `Editor` interface.
+- `Workspace#getLeafById`, `getLeftLeaf` and `getRightLeaf` are now typed as possibly `null`.
+- New `Modal#setTitle` and `Modal#setContent`, and a `url-menu` event for the menu of an external link.
+
+## [v1.4.10](https://obsidian.md/changelog/2023-09-11-desktop-v1.4.10/)
+
+_Public: 2023-09-11_
+
+- New `AbstractInputSuggest` adds suggestions to any input.
+- New `files-menu` event, for the menu of several selected files. `file-menu` is for one file only.
+
 ## [v1.4.4](https://obsidian.md/changelog/2023-08-23-desktop-v1.4.4/)
 
 _Early access: 2023-08-23. Public: 2023-08-31 (v1.4.5)_
@@ -305,6 +340,51 @@ Also changed:
 
 - `Vault#createFolder` now returns the new `TFolder`.
 - `FileView#file` is now typed as possibly `null`.
+
+## [v1.3.5](https://obsidian.md/changelog/2023-06-01-desktop-v1.3.5/)
+
+_Public: 2023-06-01_
+
+- New `MarkdownRenderer.render`, which takes `app` as its first argument. `MarkdownRenderer.renderMarkdown` is deprecated.
+- The global `app` is now deprecated in the types.
+
+## [v1.2.8](https://obsidian.md/changelog/2023-05-03-desktop-v1.2.8/)
+
+_Early access: 2023-05-03. Public: 2023-05-24 (v1.3.4)_
+
+- Do not build `app://local` URLs yourself. Use `Vault#getResourcePath` or `DataAdapter#getResourcePath`, which also work on mobile.
+
+## [v1.2.5](https://obsidian.md/changelog/2023-04-20-desktop-v1.2.5/)
+
+_Early access: 2023-04-20. Public: 2023-05-02 (v1.2)_
+
+- `Platform` now has `isPhone`, `isTablet`, `isWin` and `isLinux`.
+- `Plugin#registerCodeMirror` is deprecated.
+
+## [v1.2.3](https://obsidian.md/changelog/2023-04-14-desktop-v1.2.3/)
+
+_Early access: 2023-04-14. Public: 2023-05-02 (v1.2)_
+
+- `Component#registerScopeEvent` and the `click` event of `Workspace` were removed from the types. For clicks, use `Component#registerDomEvent`.
+
+## [v1.1.13](https://obsidian.md/changelog/2023-02-13-desktop-v1.1.13/)
+
+_Early access: 2023-02-13. Public: 2023-02-22 (v1.1)_
+
+- `TAbstractFile#parent` is now typed as possibly `null`, because the root folder has no parent.
+- The `file` passed to `EditorSuggest#onTrigger` may now be `null`.
+
+## [v1.1.10](https://obsidian.md/changelog/2023-01-10-desktop-v1.1.10/)
+
+_Early access: 2023-01-10. Public: 2023-02-22 (v1.1)_
+
+- Fixed `processFrontMatter` passing `null` for empty frontmatter, and failing on files with CRLF line endings.
+
+## [v1.1.7](https://obsidian.md/changelog/2022-12-19-desktop-v1.1.7/)
+
+_Early access: 2022-12-19. Public: 2022-12-23 (v1.1.9)_
+
+- New `setCssStyles` and `setCssProps` on HTML and SVG elements, to set several styles or CSS variables in one call.
 
 ## [v1.1.3](https://obsidian.md/changelog/2022-12-09-desktop-v1.1.3/)
 
