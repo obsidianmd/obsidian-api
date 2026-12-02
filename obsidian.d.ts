@@ -10725,16 +10725,20 @@ export class Workspace extends Events {
 
     /**
      * The left sidedock.
+     * This is `null` until the layout is loaded, for example in {@link Plugin.onload} when the app starts.
+     * To wait for the layout, use {@link Workspace.onLayoutReady}.
      * @public
      * @since 0.9.7
      */
-    leftSplit: WorkspaceSidedock | WorkspaceMobileDrawer;
+    leftSplit: WorkspaceSidedock | WorkspaceMobileDrawer | null;
     /**
      * The right sidedock.
+     * This is `null` until the layout is loaded, for example in {@link Plugin.onload} when the app starts.
+     * To wait for the layout, use {@link Workspace.onLayoutReady}.
      * @public
      * @since 0.9.7
      */
-    rightSplit: WorkspaceSidedock | WorkspaceMobileDrawer;
+    rightSplit: WorkspaceSidedock | WorkspaceMobileDrawer | null;
     /**
      * The left ribbon.
      * @public
@@ -10749,10 +10753,12 @@ export class Workspace extends Events {
     rightRibbon: WorkspaceRibbon;
     /**
      * The root split, which contains the main area.
+     * This is `null` until the layout is loaded, for example in {@link Plugin.onload} when the app starts.
+     * To wait for the layout, use {@link Workspace.onLayoutReady}.
      * @public
      * @since 0.9.7
      */
-    rootSplit: WorkspaceRoot;
+    rootSplit: WorkspaceRoot | null;
 
     /**
      * Indicates the currently focused leaf, if one exists.
@@ -11232,10 +11238,11 @@ export abstract class WorkspaceContainer extends WorkspaceSplit {
 export class WorkspaceFloating extends WorkspaceParent {
     /**
      * The parent of this item.
+     * This is always `null`, because it is a top-level item.
      * @public
      * @since 0.15.2
      */
-    parent: WorkspaceParent;
+    parent: null;
 
 }
 
@@ -11248,10 +11255,11 @@ export abstract class WorkspaceItem extends Events {
 
     /**
      * The direct parent of the leaf.
+     * This is `null` for a top-level item, such as {@link Workspace.rootSplit}.
      * @public
      * @since 1.6.6
      */
-    abstract parent: WorkspaceParent;
+    abstract parent: WorkspaceParent | null;
 
     /**
      * Get the root container that this item is in.
@@ -11533,9 +11541,10 @@ export class WorkspaceSidedock extends WorkspaceSplit {
 export class WorkspaceSplit extends WorkspaceParent {
     /**
      * The parent of this split.
+     * This is `null` for a top-level split, such as {@link Workspace.rootSplit}.
      * @public
      */
-    parent: WorkspaceParent;
+    parent: WorkspaceParent | null;
 
 }
 
