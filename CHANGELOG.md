@@ -1,226 +1,145 @@
 # Changelog
 
-This CHANGELOG details any breaking changes to the API or new additions that require additional context. The versions listed below correspond to the versions of the Obsidian app. There may not be a corresponding package version for the version listed below.
+This CHANGELOG explains breaking changes to the API, and additions that need some context. It is not a full list of changes: each version has only the changes that matter most to plugin developers, and a version with nothing to explain is left out. The versions are those of the Obsidian app. There may be no package version for a version listed below. Each heading links to the release notes of that version. You need a [Catalyst license](https://obsidian.md/help/catalyst) to install an early access version of the app, but not to use its API types.
 
-## [v1.7.2](<https://github.com/obsidianmd/obsidian-api/commit/6933c6227617897e031f30c734f61167cedafb7d>) (Insider)
+## [v1.7.2](https://obsidian.md/changelog/2024-09-19-desktop-v1.7.2/)
+
+_Early access: 2024-09-19. Public: 2024-10-16 (v1.7.4)_
 
 ### Workspace changes
 
-- New function `Plugin#onUserEnable` gives you a place to performance one-time initialize after the user installs and enables your plugin. If your plugin has a custom view, this is a good place to initialize it rather than recreating the view in `Plugin#onload`.
-- `Workspace#ensureSideLeaf` is now public. This function is a shorthand way to create a leaf in the sidebar if one does not already exist.
-- Added `WorkspaceLeaf#isDeferred` and `WorkspaceLeaf#loadIfDeferred`. As of Obsidian v1.7.2, Obsidian will now defer tabs by default. We published [a guide on how to handle deferred views](<https://docs.obsidian.md/Plugins/Guides/Understanding+deferred+views>) in the developer docs.
+- Tabs are now deferred: Obsidian does not create a view until its tab is shown. Because of this, `leaf.view` may not be your view yet, so check it with `instanceof`, or call the new `WorkspaceLeaf#loadIfDeferred` first. `WorkspaceLeaf#isDeferred` tells you the state. See [the guide on deferred views](https://docs.obsidian.md/plugins/guides/defer-views).
+- `Workspace#revealLeaf` now returns a promise. Await it before you use the view.
+- New `Plugin#onUserEnable` is a place for one-time setup when the user enables your plugin. If your plugin has a custom view, open it here rather than in `Plugin#onload`.
+- `Workspace#ensureSideLeaf` is now public. It gets a leaf in the sidebar, or creates one if there is none.
 
 ### Housekeeping
 
-We've updated the API to prefer `unknown` to `any`. Using `any` causes Typescript to disable typechecking entirely on the returned value, so this change could uncover some hidden typing issues.
+The API now prefers `unknown` to `any`. `any` turns type checking off for the value, so this change may reveal type errors that were hidden.
 
-We also removed `prepareQuery`, `fuzzySearch`, and `PreparedQuery` from the API. If your plugin is using one of these functions, you should migrate to `prepareFuzzySearch`.
+We removed `prepareQuery`, `fuzzySearch` and `PreparedQuery`. Use `prepareFuzzySearch` instead:
 
 ```ts
 // Old
 let pq: PreparedQuery = prepareQuery(q);
-...
 fuzzySearch(pq, text);
-
 
 // New
 let fuzzy = prepareFuzzySearch(q);
-...
 fuzzy(text);
 ```
 
 ### Misc
 
-- New `Plugin#removeCommand` is now available if your plugin needs to dynamically remove commands (for example, if your plugin allows for user-created commands).
-- `SuggestModal#selectActiveSuggestion` is now public. This is useful to provide an alternative hotkey to your SuggestModal that still triggers the selected item.
+- New `Plugin#removeCommand`, for plugins that let the user create commands.
+- `SuggestModal#selectActiveSuggestion` is now public. Use it to give your modal another hotkey that picks the selected item.
 
-## v1.7.0 (Insider)
+## [v1.7.0](https://obsidian.md/changelog/2024-08-08-desktop-v1.7.0/)
 
-- Fixed `FileSystemAdapter#rmdir(dirPath, false)` always throwing an error when attempting to delete an empty directory.
-- Added a `data-type` to the Markdown embed container using subpath type.
+_Early access: 2024-08-08. Public: 2024-10-16 (v1.7.4)_
 
-## v1.5.11
+- Fixed `FileSystemAdapter#rmdir(dirPath, false)` always throwing an error for an empty folder.
+- The container of a Markdown embed now has a `data-type` attribute with the subpath type.
 
-- Fixed `revealLeaf` failing to focus the correct window.
-- If you are using the `SliderComponent` in your app, be aware, the behavior of the component has changed in 1.5.9. Now, instead of updating the value when the slider is dragged, it will only update the value when the slider is released. If your plugin was relying on the old behavior, you will need to update your plugin code to call `.setInstant(true)` on the slider.
-  **Note:** Because `setInstant` is a new function, you'll also need to check to see if the function exists before calling it. This will ensure your plugin maintains backwards compatibility when being run on older versions of Obsidian.
+## [v1.5.11](https://obsidian.md/changelog/2024-03-19-desktop-v1.5.11/)
 
-## v1.5.7
+_Early access: 2024-03-13. Public: 2024-03-19_
+
+- Fixed `Workspace#revealLeaf` failing to focus the correct window.
+- Since 1.5.9, a `SliderComponent` changes its value when the user releases the slider, not while it is dragged. Call `setInstant(true)` to get the old behavior. The function is new, so check that it exists first if your plugin supports older versions.
+
+## [v1.5.7](https://obsidian.md/changelog/2024-02-20-desktop-v1.5.7/)
+
+_Early access: 2024-02-20. Public: 2024-02-22 (v1.5.8)_
 
 ### `Plugin#onExternalSettingsChange`
 
-There's a new callback function for plugins to react to when plugin settings (`data.json`) get changed on disk. This callback can be used to reload settings when they are updated by an external application or when the settings get synced using a file syncing service like Obsidian Sync.
+This new callback runs when your `data.json` changes on disk, for example because another program or a sync service changed it. Use it to reload your settings.
 
-### New `Vault#getFileByPath` and `Vault#getFolderByPath` utility functions
+### `Vault#getFileByPath` and `Vault#getFolderByPath`
 
-The `getAbstractFileByPath` has long been a point of confusion with plugin developers. More often than not,
-you are looking for either a file or a folder. And you know which you want at call-time. Instead of using
-`getAbstractFileByPath` then checking if the result is an instance of `TFile` or `TFolder`, now you can just
-use `getFileByPath` or `getFolderByPath` to automatically do this check.
+`getAbstractFileByPath` has long confused plugin developers. Most of the time you know whether you want a file or a folder. Now you can ask for one, with no `instanceof` check on `TFile` or `TFolder`.
 
-### `View.scope` is now public
+### `View#scope` is now public
 
-Finally `scope` is made public on the `View` class. This means you can assign hotkeys for when your view is
-active and focused.
+Assign a `Scope` to it to have hotkeys that work while your view is active and focused.
 
-### New `getFrontMatterInfo` utility
+### `getFrontMatterInfo`
 
-There is now a canonical way to find the offsets of where the frontmatter ends and where the content starts in a file.
+This is now the standard way to find where the frontmatter ends and where the content of a note starts.
 
 ### `FileManager#getAvailablePathForAttachment`
 
-If your plugin saves attachments to the vault, you should be using `getAvailablePathForAttachment`. It will generate a safe path for you to use that respects the user's settings for file attachments.
+If your plugin saves attachments, use this function. It returns a safe path and respects the user's attachment settings.
 
+## [v1.4.4](https://obsidian.md/changelog/2023-08-23-desktop-v1.4.4/)
 
-## v1.4.4
+_Early access: 2023-08-23. Public: 2023-08-31 (v1.4.5)_
 
-We've exposed our helper function for setting tooltips on elements (`setTooltip`) as well as added a new progress bar component.
+- New `setTooltip`, the app's own helper for tooltips on any element.
+- New `ProgressBarComponent` and `Setting#addProgressBar`.
+- `FileManager#processFrontMatter` now takes `DataWriteOptions`, like the other `process` and `write` functions.
 
-The `FileManager#processFrontMatter` function now also exposes the DataWriteOptions argument to be consistent with the other `process` and `write` functions.
+## [v1.4.0](https://obsidian.md/changelog/2023-07-26-desktop-v1.4.0/)
 
-## v1.4.0
+_Early access: 2023-07-26. Public: 2023-08-31 (v1.4.5)_
 
-We've made some changes to `CachedMetadata` to support **Properties**. `FrontMatterCache` is now no longer a `CacheItem`—meaning that it doesn't have a position. Instead, is it a _Reference_.
+This version added **Properties**, which changed `CachedMetadata`:
 
-Another big change in v.1.4 is that frontmatter now supports wikilinks. If a value in the frontmatter can be interpreted as a link, it will be cached inside `CachedMetadata.frontmatterLinks`.
+- **Breaking:** `FrontMatterCache` is no longer a `CacheItem`, so it has no `position`. Use `CachedMetadata#frontmatterPosition`.
+- Frontmatter now supports links. They are in `CachedMetadata#frontmatterLinks`. A `FrontmatterLinkCache` is a `Reference`, so it has no position in the text either. Include these links if your plugin follows links or updates them.
+- The `tag`, `alias` and `cssClass` properties are deprecated in favor of `tags`, `aliases` and `cssclasses`. The property editor converts them, so your plugin may find a list where it used to find a string.
 
-## v1.1.3
+Also changed:
 
-- Updated the [Canvas spec](https://github.com/obsidianmd/obsidian-api/blob/master/canvas.d.ts) to indicate that colors can be stored in 1 or 2 formats:
-  - as a hex string (i.e. "#FFFFFF")
-  - as a number "1", "2", etc.
+- `Vault#createFolder` now returns the new `TFolder`.
+- `FileView#file` is now typed as possibly `null`.
 
-  If it's a number, this refers to the palette position. It can be themed via CSS variables.
+## [v1.1.3](https://obsidian.md/changelog/2022-12-09-desktop-v1.1.3/)
 
+_Early access: 2022-12-09. Public: 2022-12-23 (v1.1.9)_
 
-### Theme Changes
+- The [Canvas spec](https://github.com/obsidianmd/obsidian-api/blob/master/canvas.d.ts) now says that a color is stored in one of two forms: a hex string such as `"#FFFFFF"`, or a number such as `"1"`. A number is a position in the palette, which themes can change with CSS variables.
+- For themes: all the extended palette colors have an RGB variant, such as `--color-red-rgb` next to `--color-red`. Canvas and callouts use the RGB variants.
 
-There are some new CSS variables related to canvas and callouts in 1.1.3+. All the extended palette colors now have an RGB variant that is used for callouts and canvas colors. The hex values are primarily used for syntax highlighting.
+<a id="v111-2022-12-8--insider-build"></a>
 
-```css
-body {
-    --callout-bug: var(--color-red-rgb);
-    --callout-default: var(--color-blue-rgb);
-    --callout-error: var(--color-red-rgb);
-    --callout-example: var(--color-purple-rgb);
-    --callout-fail: var(--color-red-rgb);
-    --callout-important: var(--color-cyan-rgb);
-    --callout-info: var(--color-blue-rgb);
-    --callout-question: var(--color-yellow-rgb);
-    --callout-success: var(--color-green-rgb);
-    --callout-summary: var(--color-cyan-rgb);
-    --callout-tip: var(--color-cyan-rgb);
-    --callout-todo: var(--color-blue-rgb);
-    --callout-warning: var(--color-orange-rgb);
-    --callout-quote: 158, 158, 158;
-}
-.theme-light {
-    --color-red-rgb: 228, 55, 75;
-    --color-red: #E4374B;
+## [v1.1.1](https://obsidian.md/changelog/2022-12-08-desktop-v1.1.1/)
 
-    --color-orange-rgb: 217, 108, 0;
-    --color-orange: #d96c00;
+_Early access: 2022-12-08. Public: 2022-12-23 (v1.1.9)_
 
-    --color-yellow-rgb: 189, 142, 55;
-    --color-yellow: #BD8E37;
+- The `file-open` event now also fires when the user focuses a file card in a canvas.
+- New `Workspace#activeEditor`, the component that manages the current editor: a Markdown view, or a file card in a canvas. It is `null` if there is no editor.
 
-    --color-green-rgb: 12, 181, 79;
-    --color-green: #0cb54f;
-
-    --color-cyan-rgb: 45, 183, 181;
-    --color-cyan: #2db7b5;
-
-    --color-blue-rgb: 8, 109, 221;
-    --color-blue: #086DDD;
-
-    --color-purple-rgb: 135, 107, 224;
-    --color-purple: #876be0;
-
-    --color-pink-rgb: 195, 43, 116;
-    --color-pink: #C32B74;
-}
-.theme-dark {
-    --color-red-rgb: 251, 70, 76;
-    --color-red: #fb464c;
-
-    --color-orange-rgb: 233, 151, 63;
-    --color-orange: #E9973F;
-
-    --color-yellow-rgb: 224, 222, 113;
-    --color-yellow: #E0DE71;
-
-    --color-green-rgb: 68, 207, 110;
-    --color-green: #44CF6E;
-
-    --color-cyan-rgb: 83, 223, 221;
-    --color-cyan: #53DFDD;
-
-    --color-blue-rgb: 2, 122, 255;
-    --color-blue: #027aff;
-
-    --color-purple-rgb: 168, 130, 255;
-    --color-purple: #a882ff;
-
-    --color-pink-rgb: 250, 153, 205;
-    --color-pink: #FA99CD;
-}
-```
-
-
-## v1.1.1 (2022-12-8 — Insider build)
-
-_[Changes since v1.0](https://github.com/obsidianmd/obsidian-api/compare/32fe4c3f...6161bf59)_
-
-- [`file-open`](https://github.com/obsidianmd/obsidian-api/blob/ec589e9762a1d7e2faad01f894cb34c41b10ecaf/obsidian.d.ts#L4189) event is now fired when focusing a Canvas file card.
-- Exposed the `activeEditor` on the Workspace. When a markdown view is active, this will point to the underlying `MarkdownEditView`. If a canvas view is active, this will be an EmbeddedEditor component.
-
-With these two changes, plugins should be able to adapt to the new Canvas view quite easily. Custom
-views that react the the currently focused views will automatically respond to the user clicking 
-on file cards in the canvas. If a plugin is currently accessing the `Editor` using the following
-approach:
+Together, these let a plugin work in Canvas with little change. If your plugin gets the editor like this, it works only in Markdown views:
 
 ```ts
 let view = app.workspace.getActiveViewOfType(MarkdownView);
 
 if (view) {
     let editor = view.editor;
-    // or
     let file = view.file;
 }
 ```
 
-Instead you can access the `editor` or `file` by looking under the `activeEditor`:
+Use `activeEditor` instead:
+
 ```ts
 let { activeEditor } = app.workspace;
+
 if (activeEditor) {
     let editor = activeEditor.editor;
     let file = activeEditor.file;
 }
 ```
 
-## v1.1.0 (2022-12-05 — Insider build)
+## [v1.1.0](https://obsidian.md/changelog/2022-12-05-desktop-v1.1.0/)
 
-_[Changes since v1.0](https://github.com/obsidianmd/obsidian-api/compare/1b4f6e2...32fe4c3f)_
+_Early access: 2022-12-05. Public: 2022-12-23 (v1.1.9)_
 
 ### New Metadata API
 
-In anticipation of bigger improvements to metadata and frontmatter in Obsidian, we have introduced a new metadata API.
-It is currently defined as follows:
-
-```ts
-interface FileManager {
-/**
-     * Atomically read, modify, and save the frontmatter of a note.
-     * The frontmatter is passed in as a JS object, and should be mutated directly to achieve the desired result.
-     * @param file - the file to be modified. Must be a markdown file.
-     * @param fn - a callback function which mutates the frontMatter object synchronously.
-     * @public
-     */
-    processFrontMatter(file: TFile, fn: (frontMatter: any) => void): Promise<void>
-}
-```
-
-To use it:
+`FileManager#processFrontMatter` reads, changes and saves the frontmatter of a note in one step. Change the object you are given. All the changes are saved at once:
 
 ```ts
 app.fileManager.processFrontMatter(file, (frontmatter) => {
@@ -229,39 +148,28 @@ app.fileManager.processFrontMatter(file, (frontmatter) => {
 });
 ```
 
-All changes made within the callback block will be applied at once.
+### Breaking changes
 
-
-### Improved
-
-- `setTooltip` now accepts an optional tooltip position.
-- The `size?: number` parameter has been removed from `setIcon`. This is now configurable via CSS. You can add override the CSS var `--icon-size` on the parent class of your element to override the sizing (e.g. `.parent-element { --icon-size: var(--icon-xs) } `) The following icon sizes are available out-of-the-box: `--icon-xs`, `--icon-s`, `--icon-m`, and `--icon-l`.
-- `editorCallback` no longer passes the active `view: MarkdownView`. Instead, it now provides either the MarkdownView or a MarkdownFileInfo object. This change allows for editor commands to work within a Canvas.
-- `registerHoverLinkSource` is now available in the API to register your plugin's view with the Page preview core plugin.
-
-### No longer broken
-
-- Fixed `Editor.replaceSelection` not working when run immediately after closing a modal.
-
-### Notable Changes
-
-- Added support for an optional `fundingUrl` field the plugin manifest This is a link for users that want to donate to show appreciation and support plugin development. It's displayed when your plugin is selected in the list of community plugins.
-- Added macOS calendar entitlements. This allow scripts run from within Obsidian to request calendar access.
-
-## v1.0 (2022-10-13)
-
-_[Changes since v0.15.9](https://github.com/obsidianmd/obsidian-api/compare/ff121cd...1b4f6e2)_
-
-### New
-
-- Added standard [color picker component](https://github.com/obsidianmd/obsidian-api/blob/902badd38ba907689f0917d7b193f7e33d1284fe/obsidian.d.ts#L493).
+- The `size` parameter was removed from `setIcon`. Set the CSS variable `--icon-size` on a parent element instead, for example `.parent-element { --icon-size: var(--icon-xs) }`. The sizes are `--icon-xs`, `--icon-s`, `--icon-m` and `--icon-l`.
+- `editorCallback` and `editorCheckCallback` now receive a `MarkdownView` or a `MarkdownFileInfo`, so that editor commands work in a canvas. Check with `instanceof MarkdownView` before you use anything that only the view has.
 
 ### Improved
 
-- `getLeaf` can now be used to create a leaf in a new tab, a new tab group, or a new window. The preferred usage of `getLeaf` would be `getLeaf(Keymap.isModEvent(evt))` where `evt` is the user's KeyboardEvent. This allows for a consistent user experience when opening files while a modifier key is pressed.
+- New `Vault#process` reads, changes and saves a file in one step. Use it instead of `read` followed by `modify`, so that a change made in between is not lost.
+- The `setTooltip` methods of components accept a tooltip position.
+- `Plugin#registerHoverLinkSource` registers your view with the Page preview core plugin.
+- Fixed `Editor#replaceSelection` not working right after a modal closes.
 
-### Notable Changes
+### Notable changes
 
-- Workspace information is no longer saved to the `.obsidian/workspace` file. It is now saved to `workspace.json`.
-- Added `.has-active-menu` class to file explorer item that received the right-click.
-- Added `.list-bullet` class to HTML markup for unordered list items.
+- The plugin manifest supports an optional `fundingUrl`, shown to users who want to support your plugin.
+- On macOS, scripts run from Obsidian can ask for access to the calendar.
+
+## [v1.0.0](https://obsidian.md/changelog/2022-10-13-desktop-v1.0.0/)
+
+_Public: 2022-10-13_
+
+- `Workspace#getLeaf` can open a new tab, a new tab group or a new window. Prefer `getLeaf(Keymap.isModEvent(evt))`, where `evt` is the user's event, so that modifier keys work the same everywhere in the app.
+- New `ColorComponent` and `Setting#addColorPicker`.
+- The workspace is now saved to `workspace.json` in the config folder, not to `workspace`.
+- The file explorer item that was right-clicked has the `.has-active-menu` class, and items of unordered lists contain a `.list-bullet`.
