@@ -11256,10 +11256,11 @@ export abstract class WorkspaceItem extends Events {
     /**
      * The direct parent of the leaf.
      * This is `null` for a top-level item, such as {@link Workspace.rootSplit}.
+     * It is `undefined` for a {@link WorkspaceMobileDrawer}.
      * @public
      * @since 1.6.6
      */
-    abstract parent: WorkspaceParent | null;
+    abstract parent: WorkspaceParent | null | undefined;
 
     /**
      * Get the root container that this item is in.
@@ -11432,9 +11433,10 @@ export class WorkspaceMobileDrawer extends WorkspaceParent {
 
     /**
      * The parent of this drawer.
+     * This is always `undefined`, because it is a top-level item.
      * @public
      */
-    parent: WorkspaceParent;
+    parent: undefined;
 
     /**
      * Whether the mobile drawer is collapsed.
