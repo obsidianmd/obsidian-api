@@ -2,6 +2,94 @@
 
 This CHANGELOG explains breaking changes to the API, and additions that need some context. It is not a full list of changes: each version has only the changes that matter most to plugin developers, and a version with nothing to explain is left out. The versions are those of the Obsidian app. There may be no package version for a version listed below. Each heading links to the release notes of that version. You need a [Catalyst license](https://obsidian.md/help/catalyst) to install an early access version of the app, but not to use its API types.
 
+## [v1.16.0](https://obsidian.md/changelog/2026-12-02-desktop-v1.16.0/)
+
+_Early access: 2026-12-02_
+
+- `instanceof` now works across windows for node and event classes, such as `HTMLElement` and `MouseEvent`. `Node#instanceOf` and `UIEvent#instanceOf` are deprecated. Keep using them until your plugin requires 1.16.0. Other classes, such as `File` and `DOMRect`, still do not match across windows.
+- The "More options" menu changed. A `file-menu` listener for the `more-options` source now gets the "File" submenu, so your items appear there. `onHide` runs only if the user opened that submenu.
+- Use the new `Plugin#registerPropertyType` to give a property a type while your plugin is loaded. Nothing is saved to the vault. It replaces the private `MetadataTypeManager.setType`, which writes to the user's `types.json` and now logs a deprecation warning.
+- New `FileManager#createNewNote` creates a note in the default folder, from the user's default template. `Workspace#openLinkText` uses it when the linked note does not exist yet, so such a note is no longer always empty.
+- New `property-menu` event on `Workspace`, to add items to the menu of a property in a note or in a base.
+- Files, Search and Tags are now `ItemView`s, so their lists sit inside `.view-content`. Check any selector that expects the list to be a direct child of the view.
+
+## [v1.15.1](https://obsidian.md/changelog/2026-11-12-desktop-v1.15.1/)
+
+_Early access: 2026-11-03. Public: 2026-11-12_
+
+- `setTimeout` and `setInterval` now run on time in minimized and hidden windows. Use `window.setTimeout`, not `activeWindow.setTimeout`: a timer set on a pop-out window never fires once that window closes.
+- `FileManager#trashFile` and `FileManager#promptForDeletion` now resolve to `false` when the file could not be moved to the system trash. Check the result before you clean up after a deleted file.
+- `Array#contains` and `String#contains` are deprecated. Use the standard `includes`.
+
+## [v1.15.0](https://obsidian.md/changelog/2026-11-02-desktop-v1.15.0/)
+
+_Early access: 2026-10-22. Public: 2026-11-02_
+
+- Obsidian no longer includes Mermaid. Diagrams are drawn with [Pele](https://pele.run/). `loadMermaid()` still works, but it returns a smaller Mermaid-like API: `initialize`, `render`, `parse`, and `getConfig`, `setConfig` and `render` on `mermaidAPI`. The SVG has Pele's classes, so code that looks for Mermaid's classes has to change.
+- The `PIXI` global is now loaded when a graph first opens, not at startup. Call the new `loadPixi()` before you use it.
+- `prepareFuzzySearch` and `prepareSimpleSearch` now ignore accents on Latin and Greek letters, so `cafe` matches `café`.
+- If your editor extension compares full syntax tree node names, it will miss closing tokens, whose names now include `formatting-*-end`. Match a part of the name, such as `formatting-code`, instead.
+
+## [v1.14.4](https://obsidian.md/changelog/2026-10-05-desktop-v1.14.4/)
+
+_Early access: 2026-10-01. Public: 2026-10-05_
+
+- New `TExternalFile`, for a file outside the vault. It extends `TFile`, so an `instanceof TFile` check passes for it too. If your plugin assumes that every `TFile` is in the vault, check for `TExternalFile`. `getRealPath()` gives its path on disk.
+- `Side` now accepts `'primary'` and `'secondary'`, which follow the reading direction. `'left'` and `'right'` still work, but they are legacy aliases: in a right-to-left interface, `'left'` means the sidebar on the right.
+
+## [v1.14.1](https://obsidian.md/changelog/2026-09-08-desktop-v1.14.1/)
+
+_Early access: 2026-09-08. Public: 2026-10-05 (v1.14.4)_
+
+- Math is now rendered with MathJax 4 instead of MathJax 3. (1.14.0 used Temml for a short time.) Check any code or CSS that depends on the HTML of rendered math.
+
+## [v1.14.0](https://obsidian.md/changelog/2026-09-02-desktop-v1.14.0/)
+
+_Early access: 2026-09-02. Public: 2026-10-05 (v1.14.4)_
+
+- Setting definitions have an optional `id`. Set it when two settings share a name, or when a name may change.
+
+## [v1.13.1](https://obsidian.md/changelog/2026-06-09-desktop-v1.13.1/)
+
+_Early access: 2026-06-09. Public: 2026-07-30 (v1.13.4)_
+
+- `CloseableComponent` is gone from the types. `Menu`, `Modal` and `PopoverSuggest` now implement `HistoryHandler`.
+- `SettingDefinitionGroup#search` is now an object with a `match` function, and Obsidian filters the items for you. In 1.13.0 it was a callback that received the search component.
+- The value of a slider is now always shown next to it, so `SliderComponent#showTooltip` was removed and `setDynamicTooltip` is deprecated. Use `setDisplayFormat` to change how the value looks.
+
+## [v1.13.0](https://obsidian.md/changelog/2026-05-28-desktop-v1.13.0/)
+
+_Early access: 2026-05-28. Public: 2026-07-30 (v1.13.4)_
+
+### Declarative settings
+
+You can now describe your settings as data and let Obsidian render them. Settings described this way can be found by the search in Settings, and they are read and saved for you.
+
+```ts
+class MySettingTab extends PluginSettingTab {
+    getSettingDefinitions(): SettingDefinitionItem[] {
+        return [
+            {
+                name: 'Show word count',
+                desc: 'Show the number of words in the status bar.',
+                control: { type: 'toggle', key: 'showWordCount', defaultValue: true }
+            }
+        ];
+    }
+}
+```
+
+By default, values are read from and written to `this.plugin.settings`, so assign your loaded data to `settings` in `onload`. Override `getControlValue` and `setControlValue` if you keep them somewhere else.
+
+`SettingTab#display` is deprecated. Obsidian does not call it when `getSettingDefinitions` returns any definitions, so keep it only to support versions older than 1.13.0. See the [documentation](https://docs.obsidian.md/Plugins/User+interface/Settings) and the [migration guide](https://docs.obsidian.md/plugins/guides/migrate-declarative-settings).
+
+### Misc
+
+- New `ConfirmationModal`, for asking the user to confirm an action. Its buttons close the modal unless your handler returns a truthy value.
+- New `Setting#setErrorMessage` shows a validation message under a setting.
+- `ButtonComponent#setWarning` is deprecated. Use `setDestructive`, or `setDestructive().setCta()` for the main button.
+- **Breaking for CSS:** `--callout-color` now takes any CSS color, such as `#ff0000` or `rgb(255, 0, 0)`. The old form, `255, 0, 0`, no longer works.
+
 ## [v1.7.2](https://obsidian.md/changelog/2024-09-19-desktop-v1.7.2/)
 
 _Early access: 2024-09-19. Public: 2024-10-16 (v1.7.4)_
