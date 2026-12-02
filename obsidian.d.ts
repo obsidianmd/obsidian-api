@@ -66,13 +66,7 @@ declare global {
          */
         last(): T | undefined;
         /**
-         * Checks if the array contains a specific element.
-         * @param target The element.
-         * @example
-         * ```ts
-         * console.log([1, 2, 3].contains(2)); // true
-         * console.log([1, 2, 3].contains(4)); // false
-         * ```
+         * @deprecated Use `includes` instead.
          */
         contains(target: T): boolean;
         /**
@@ -156,13 +150,7 @@ declare global {
     }
     interface String {
         /**
-         * Checks if the string contains a specific substring.
-         * @param target The substring.
-         * @example
-         * ```ts
-         * console.log('foo'.contains('oo')); // true
-         * console.log('foo'.contains('bar')); // false
-         * ```
+         * @deprecated Use `includes` instead.
          */
         contains(target: string): boolean;
         /**
@@ -289,16 +277,7 @@ declare global {
          */
         appendText(val: string): void;
         /**
-         * Cross-window capable instanceof check, a drop-in replacement
-         * for instanceof checks on DOM Nodes. Remember to also check
-         * for nulls when necessary.
-         * @param type The type.
-         * @example
-         * ```ts
-         * const node = createEl('p');
-         * console.log(node.instanceOf(HTMLParagraphElement)); // true
-         * console.log(node.instanceOf(HTMLSpanElement)); // false
-         * ```
+         * @deprecated Since 1.16.0. Use `instanceof` instead, which also works across windows.
          */
         instanceOf<T>(type: {
             new (): T;
@@ -1018,6 +997,12 @@ declare global {
          */
         off<K extends keyof DocumentEventMap>(this: Document, type: K, selector: string, listener: (this: Document, ev: DocumentEventMap[K], delegateTarget: HTMLElement) => any, options?: boolean | AddEventListenerOptions): void;
     }
+    interface Event {
+        /**
+         * The window whose constructors were used to create this event.
+         */
+        constructorWin: Window;
+    }
     interface UIEvent extends Event {
         /**
          * The target node of the event.
@@ -1032,15 +1017,7 @@ declare global {
          */
         doc: Document;
         /**
-         * Cross-window capable instanceof check, a drop-in replacement
-         * for instanceof checks on UIEvents.
-         * @param type The type.
-         * @example
-         * ```ts
-         * if (event.instanceOf(MouseEvent)) {
-         *     console.log('event is a mouse event');
-         * }
-         * ```
+         * @deprecated Since 1.16.0. Use `instanceof` instead, which also works across windows.
          */
         instanceOf<T>(type: {
             new (...data: any[]): T;
@@ -2600,12 +2577,14 @@ export class CapacitorAdapter implements DataAdapter {
      * @since 1.7.2
      */
     rmdir(normalizedPath: string, recursive: boolean): Promise<void>;
+
     /**
      * @inheritDoc
      * @public
      * @since 1.7.2
      */
     read(normalizedPath: string): Promise<string>;
+
     /**
      * @inheritDoc
      * @public
@@ -2915,7 +2894,7 @@ export interface Command {
      * this.addCommand({
      *   id: 'example-command',
      *   name: 'Example command',
-     *   editorCallback: (editor: Editor, view: MarkdownView) => {
+     *   editorCallback: (editor: Editor, ctx: MarkdownView | MarkdownFileInfo) => {
      *     const sel = editor.getSelection();
      *
      *     console.log(`You have selected: ${sel}`);
@@ -2934,7 +2913,7 @@ export interface Command {
      * this.addCommand({
      *   id: 'example-command',
      *   name: 'Example command',
-     *   editorCheckCallback: (checking: boolean, editor: Editor, view: MarkdownView) => {
+     *   editorCheckCallback: (checking: boolean, editor: Editor, ctx: MarkdownView | MarkdownFileInfo) => {
      *     const value = getRequiredValue();
      *
      *     if (value) {
@@ -2953,6 +2932,7 @@ export interface Command {
      * @since 0.12.2
      */
     editorCheckCallback?: (checking: boolean, editor: Editor, ctx: MarkdownView | MarkdownFileInfo) => boolean | void;
+
     /**
      * Sets the default hotkey. It is recommended for plugins to avoid setting default hotkeys if possible,
      * to avoid conflicting hotkeys with one that's set by the user, even though customized hotkeys have higher priority.
@@ -3102,6 +3082,7 @@ export class ConfirmationButton extends ButtonComponent {
      * @since 1.13.0
      */
     onClick(handler: (evt: MouseEvent) => unknown | Promise<unknown>): this;
+
     /**
      * Mark this button as the focus target when the modal opens. If multiple
      * buttons in the same modal have this set, the last-marked one wins.
@@ -3232,6 +3213,7 @@ export interface DataAdapter {
      * @public
      */
     read(normalizedPath: string): Promise<string>;
+
     /**
      * Read the contents of a binary file.
      * @param normalizedPath path to file, use {@link normalizePath} to normalize beforehand.
@@ -3850,6 +3832,7 @@ export abstract class Editor {
      * @since 0.11.11
      */
     abstract redo(): void;
+
     /**
      * Execute a command.
      * @param command The command.
@@ -4090,6 +4073,7 @@ export abstract class EditorSuggest<T> extends PopoverSuggest<T> {
      * @since 0.12.17
      */
     limit: number;
+
     /**
      * @param app The app instance.
      * @public
@@ -4375,6 +4359,15 @@ export class FileManager {
     getNewFileParent(sourcePath: string, newFilePath?: string): TFolder;
 
     /**
+     * Creates a Markdown note with the default location, name and template.
+     * A name with another file extension, such as `Board.canvas`, creates an empty file of that type.
+     * Use {@link Vault.create} to create a note with your own content.
+     * @public
+     * @since 1.16.0
+     */
+    createNewNote(options?: NewNoteOptions): Promise<TFile>;
+
+    /**
      * Rename or move a file or folder safely, and update all links to it depending on the user's preferences.
      * @param file the file or folder.
      * @param newPath the new path.
@@ -4393,7 +4386,7 @@ export class FileManager {
     /**
      * Prompt the user to confirm they want to delete the specified file or folder
      * @param file - the file or folder to delete
-     * @returns A promise that resolves to true if the prompt was confirmed or false if it was canceled
+     * @returns A promise that resolves to true if the file was deleted.
      * @public
      * @since 0.15.0
      */
@@ -4403,6 +4396,7 @@ export class FileManager {
      * Remove a file or a folder from the vault according to the user's preferred 'trash'
      * options (either moving the file to .trash/ or the OS trash bin).
      * @param file the file or folder.
+     * @returns true if the file was removed.
      * @example
      * ```ts
      * const file = vault.getFileByPath('foo/bar.md');
@@ -4413,7 +4407,7 @@ export class FileManager {
      * @public
      * @since 1.6.6
      */
-    trashFile(file: TAbstractFile): Promise<void>;
+    trashFile(file: TAbstractFile): Promise<boolean>;
 
     /**
      * Generate a Markdown link based on the user's preferences.
@@ -4533,6 +4527,7 @@ export class FileSystemAdapter implements DataAdapter {
      * @public
      */
     read(normalizedPath: string): Promise<string>;
+
     /**
      * @inheritDoc
      * @public
@@ -5719,9 +5714,9 @@ export interface LivePreviewStateType {
 export function loadMathJax(): Promise<void>;
 
 /**
- * Load Mermaid and return a promise to the global mermaid object.
- * Can also use `window.mermaid` after this promise resolves to get the same reference.
- * @see {@link https://mermaid.js.org/ Official Mermaid documentation}.
+ * Load the Mermaid rendering engine, now using Pele, and return a Mermaid API compatible object
+ * for backwards compatibility. New code should use `window.pele` after this promise resolves.
+ * @see {@link https://pele.run/ Official Pele documentation}.
  * @public
  */
 export function loadMermaid(): Promise<any>;
@@ -5733,6 +5728,15 @@ export function loadMermaid(): Promise<any>;
  * @public
  */
 export function loadPdfJs(): Promise<any>;
+
+/**
+ * Load PixiJS and return a promise to the global PIXI object.
+ * Can also use `window.PIXI` after this promise resolves to get the same reference.
+ * @see {@link https://pixijs.com/ Official PixiJS documentation}.
+ * @public
+ * @since 1.15.0
+ */
+export function loadPixi(): Promise<any>;
 
 /**
  * Load Prism.js and return a promise to the global Prism object.
@@ -5853,6 +5857,7 @@ export interface MarkdownFileInfo extends HoverParent {
      * @public
      */
     editor?: Editor;
+
 }
 
 /**
@@ -6275,6 +6280,7 @@ export class Menu extends Component implements HistoryHandler {
      * @since 0.12.6
      */
     showAtMouseEvent(evt: MouseEvent): this;
+
     /**
      * Show the menu at a specific position.
      * @param position The position.
@@ -6709,6 +6715,29 @@ export class MomentFormatComponent extends TextComponent {
 }
 
 /**
+ * Options for {@link FileManager.createNewNote}.
+ * @public
+ * @since 1.16.0
+ */
+export interface NewNoteOptions {
+    /**
+     * The path of the current file, used to choose the folder.
+     * @public
+     */
+    sourcePath?: string;
+    /**
+     * The folder to create the note in, instead of the default location.
+     * @public
+     */
+    parent?: TFolder;
+    /**
+     * The name or path of the note. Defaults to "Untitled".
+     * @public
+     */
+    name?: string;
+}
+
+/**
  * Normalizes a path: uses forward slashes, removes duplicate, leading and trailing slashes,
  * replaces non-breaking spaces with regular spaces, and applies Unicode NFC normalization.
  * @param path The path.
@@ -6732,6 +6761,7 @@ export function normalizePath(path: string): string;
  * @since 0.9.7
  */
 export class Notice {
+
     /**
      * The notice element.
      * @public
@@ -6770,6 +6800,7 @@ export class Notice {
      * @public
      */
     constructor(message: string | DocumentFragment, duration?: number);
+
     /**
      * Change the message of this notice.
      * @param message The message.
@@ -7085,6 +7116,7 @@ export const Platform: {
      * @public
      */
     isTablet: boolean;
+
     /**
      * We're on a macOS device, or a device that pretends to be one (like iPhones and iPads).
      * Typically used to detect whether to use command-based hotkeys vs ctrl-based hotkeys.
@@ -7246,6 +7278,14 @@ export abstract class Plugin extends Component {
      * @since 0.9.7
      */
     registerExtensions(extensions: string[], viewType: string): void;
+    /**
+     * Assigns a property type until unload.
+     * If another plugin already registered the property, its type is used until that plugin unloads.
+     * @param name The property name, matched case-insensitively.
+     * @param type The ID of a registered property type, such as `text`, `number` or `date`.
+     * @public
+     */
+    registerPropertyType(name: string, type: string): void;
     /**
      * Registers a post processor, to change how the document looks in reading mode.
      * @see {@link https://docs.obsidian.md/Plugins/Editor/Markdown+post+processing}.
@@ -8642,7 +8682,13 @@ export interface SettingDefinitionBase {
      * @since 1.13.0
      */
     name: string;
-
+    /**
+     * Identifies the setting among its siblings. Set it when siblings share a name
+     * or the name can change. Defaults to the control's `key`, then `name`.
+     * @public
+     * @since 1.14.0
+     */
+    id?: string;
     /**
      * Unique identifier to differentiate between sibling settings that share
      * a name, or to keep a stable reference when a setting or setting page
@@ -8740,7 +8786,13 @@ export interface SettingDefinitionGroup<K extends string = string> {
      * @since 1.13.0
      */
     type: 'group' | 'list';
-
+    /**
+     * Identifies the group among its siblings. Set it when sibling groups share a
+     * heading or the heading can change. Defaults to `heading`.
+     * @public
+     * @since 1.14.0
+     */
+    id?: string;
     /**
      * Unique identifier to differentiate between sibling settings that share
      * a name, or to keep a stable reference when a setting or setting page
@@ -8764,7 +8816,8 @@ export interface SettingDefinitionGroup<K extends string = string> {
     /**
      * Adds a search input to the group header that filters the group's
      * children by `match(def, query)`. The query is preserved across
-     * re-renders and the filter is reapplied after each render.
+     * re-renders and the filter is reapplied after each render and
+     * `refreshDomState()`.
      * @public
      * @since 1.13.1
      */
@@ -8878,7 +8931,13 @@ export interface SettingDefinitionPage<K extends string = string> {
      * @since 1.13.0
      */
     name: string;
-
+    /**
+     * Identifies the page among the pages of its tab or parent page, across groups.
+     * Set it when two of them share a name or the name can change. Defaults to `name`.
+     * @public
+     * @since 1.14.0
+     */
+    id?: string;
     /**
      * Unique identifier to differentiate between sibling settings that share
      * a name, or to keep a stable reference when a setting or setting page
@@ -10864,7 +10923,7 @@ export class Workspace extends Events {
      * Only works on the desktop app.
      * @param leaf The leaf.
      * @param data The size and position of the popout window.
-     * @throws Error if the app does not support popout windows (i.e. on mobile or if Electron version is too old).
+     * @throws Error if the app does not support popout windows (i.e. on mobile).
      * @public
      * @since 0.15.4
      */
@@ -10879,7 +10938,8 @@ export class Workspace extends Events {
      */
     openPopoutLeaf(data?: WorkspaceWindowInitData): WorkspaceLeaf;
     /**
-     * Open a link text.
+     * Open a link text. If the link points to a note that doesn't exist, it's created with
+     * {@link FileManager.createNewNote}, so it starts with the default template.
      * @param linktext The link text.
      * @param sourcePath The path of the file containing the link, used to resolve relative links.
      * @param newLeaf Where to open the link. See {@link Workspace.getLeaf}.
@@ -10990,6 +11050,7 @@ export class Workspace extends Events {
      * @since 0.9.7
      */
     iterateRootLeaves(callback: (leaf: WorkspaceLeaf) => any): void;
+
     /**
      * Iterate through all leaves, including main area leaves, floating leaves, and sidedock leaves.
      * @param callback Called for each leaf.
@@ -11127,6 +11188,16 @@ export class Workspace extends Events {
      */
     on(name: 'editor-change', callback: (editor: Editor, info: MarkdownView | MarkdownFileInfo) => any, ctx?: any): EventRef;
 
+    /**
+     * Triggered when the user opens a menu for one or more frontmatter properties.
+     * `properties` holds the property names the menu acts on: one name when the menu is about one property,
+     * or every selected property when the menu opens on a selection.
+     * `source` names the menu: `'property-editor'` for a note's properties, `'bases-table-header'` for a
+     * Bases table column header and `'bases-edit-property'` for a property's options in a base.
+     * @public
+     * @since 1.16.0
+     */
+    on(name: 'property-menu', callback: (menu: Menu, properties: string[], source: string) => any, ctx?: any): EventRef;
     /**
      * Triggered when the editor receives a paste event.
      * Check for `evt.defaultPrevented` before attempting to handle this event, and return if it has been already handled.
