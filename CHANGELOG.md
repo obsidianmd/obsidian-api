@@ -90,6 +90,129 @@ By default, values are read from and written to `this.plugin.settings`, so assig
 - `ButtonComponent#setWarning` is deprecated. Use `setDestructive`, or `setDestructive().setCta()` for the main button.
 - **Breaking for CSS:** `--callout-color` now takes any CSS color, such as `#ff0000` or `rgb(255, 0, 0)`. The old form, `255, 0, 0`, no longer works.
 
+## [v1.12.3](https://obsidian.md/changelog/2026-02-23-desktop-v1.12.3/)
+
+_Early access: 2026-02-23. Public: 2026-02-27 (v1.12.4)_
+
+- New `Vault#appendBinary` and `DataAdapter#appendBinary`, to add to a binary file without reading and rewriting all of it.
+
+## [v1.12.2](https://obsidian.md/changelog/2026-02-18-desktop-v1.12.2/)
+
+_Early access: 2026-02-18. Public: 2026-02-27 (v1.12.4)_
+
+- New `Plugin#registerCliHandler` adds a command to the Obsidian CLI. Use your plugin's ID as the command, and `<plugin-id>:<action>` for more commands. An ID that is already taken throws an error.
+
+```ts
+this.registerCliHandler('my-plugin:count', 'Count the notes in a folder', {
+    folder: { value: '<path>', description: 'The folder to count in', required: true }
+}, (params) => {
+    const folder = this.app.vault.getFolderByPath(params.folder ?? '');
+    return folder ? String(folder.children.length) : 'Folder not found';
+});
+```
+
+- `FileManager#promptForDeletion` now resolves to a boolean that says if the file was deleted.
+
+## [v1.12.0](https://obsidian.md/changelog/2026-02-10-desktop-v1.12.0/)
+
+_Early access: 2026-02-10. Public: 2026-02-27 (v1.12.4)_
+
+- **Breaking:** `shouldHide` on an option of a Bases view no longer receives the config. The `options` function receives it instead:
+
+```ts
+this.registerBasesView('my-view', {
+    name: 'My view',
+    icon: 'lucide-list',
+    factory: (controller, containerEl) => new MyView(controller, containerEl),
+    options: (config) => [
+        { type: 'toggle', key: 'showTitle', displayName: 'Show title' },
+        { type: 'text', key: 'title', displayName: 'Title', shouldHide: () => !config.get('showTitle') }
+    ]
+});
+```
+
+- The option types were renamed with a `Bases` prefix: `DropdownOption` is now `BasesDropdownOption`, `BaseOption` is `BasesOption`, `GroupOption` is `BasesOptionGroup`, and `ViewOption` is `BasesAllOptions`. Only the type names changed.
+
+## [v1.11.4](https://obsidian.md/changelog/2026-01-12-desktop-v1.11.4/)
+
+_Early access: 2026-01-07. Public: 2026-01-12_
+
+- New `App#secretStorage` and `SecretComponent`, for API keys and other secrets. The user picks a secret by name, so several plugins can share one key, and the key itself stays out of your `data.json`. Since 1.11.5, the secrets are encrypted on disk. See [the guide](https://docs.obsidian.md/plugins/guides/secret-storage).
+
+## [v1.11.0](https://obsidian.md/changelog/2025-12-10-desktop-v1.11.0/)
+
+_Early access: 2025-12-10. Public: 2026-01-12 (v1.11.4)_
+
+- New `SettingGroup` puts settings together under an optional heading, in the same style as the app's own settings.
+- New `SettingTab#icon`, the icon of your tab in the settings sidebar.
+
+## [v1.10.2](https://obsidian.md/changelog/2025-10-29-desktop-v1.10.2/)
+
+_Early access: 2025-10-29. Public: 2025-11-11 (v1.10.3)_
+
+- New for Bases views: `BasesView#createFileForView` opens the "new note" menu, and `BasesViewConfig#getEvaluatedFormula` evaluates an option as a formula.
+
+## [v1.10.0](https://obsidian.md/changelog/2025-10-01-desktop-v1.10.0/)
+
+_Early access: 2025-10-01. Public: 2025-11-11 (v1.10.3)_
+
+### Bases API
+
+Plugins can now add their own view types to Bases. Extend `BasesView`, render in `onDataUpdated`, and register the view with `Plugin#registerBasesView`:
+
+```ts
+class MyView extends BasesView {
+    type = 'my-view';
+
+    constructor(controller: QueryController, private readonly containerEl: HTMLElement) {
+        super(controller);
+    }
+
+    onDataUpdated(): void {
+        this.containerEl.empty();
+        for (const entry of this.data.data) {
+            this.containerEl.createDiv({ text: entry.file.basename });
+        }
+    }
+}
+```
+
+`this.data` is replaced every time the results change, so do not keep a reference to it or to its entries. `registerBasesView` returns `false` if Bases is turned off in the vault. See [the guide](https://docs.obsidian.md/plugins/guides/bases-view).
+
+### Misc
+
+- `FileManager#generateMarkdownLink` no longer adds `!` in front of a link to an attachment. If you want an embed, add it yourself.
+- New `open-link` event, fired on the active element by the "Follow link under cursor" command.
+
+## [v1.9.0](https://obsidian.md/changelog/2025-05-21-desktop-v1.9.0/)
+
+_Early access: 2025-05-21. Public: 2025-08-18 (v1.9.10)_
+
+- `ButtonComponent` shows a loading spinner while an async `onClick` runs, so return the promise from your handler.
+- `window.open(url, '_external')` opens a URL in the user's default browser, even if Web viewer is on.
+- Setting the same object on several keys in `processFrontMatter` no longer writes a YAML alias.
+
+## [v1.8.7](https://obsidian.md/changelog/2025-02-18-desktop-v1.8.7/)
+
+_Public: 2025-02-18_
+
+- New `App#saveLocalStorage` and `App#loadLocalStorage` store values for the current vault only.
+- New `getLanguage()` returns the language of the app, such as `en`.
+- `Notice#noticeEl` is deprecated. Use `messageEl`, or `containerEl` for the whole notice.
+- `Vault#copy` now accepts folders as well as files.
+
+## [v1.7.5](https://obsidian.md/changelog/2024-11-04-desktop-v1.7.5/)
+
+_Public: 2024-11-04_
+
+- Run `app.debugMode(true)` in the developer tools to keep the inline source maps of plugins. Without it, Obsidian strips them.
+
+## [v1.7.4](https://obsidian.md/changelog/2024-10-16-desktop-v1.7.4/)
+
+_Early access: 2024-10-08. Public: 2024-10-16_
+
+- Fixed `requestUrl` failing silently when the URL does not resolve.
+
 ## [v1.7.2](https://obsidian.md/changelog/2024-09-19-desktop-v1.7.2/)
 
 _Early access: 2024-09-19. Public: 2024-10-16 (v1.7.4)_
