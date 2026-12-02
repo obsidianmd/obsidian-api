@@ -464,3 +464,241 @@ _Public: 2022-10-13_
 - New `ColorComponent` and `Setting#addColorPicker`.
 - The workspace is now saved to `workspace.json` in the config folder, not to `workspace`.
 - The file explorer item that was right-clicked has the `.has-active-menu` class, and items of unordered lists contain a `.list-bullet`.
+
+## [v0.16.3](https://obsidian.md/changelog/2022-09-19-desktop-v0.16.3/)
+
+_Early access: 2022-09-19. Public: 2022-10-13 (v1.0.0)_
+
+- `Workspace#setActiveLeaf` now takes an object, `{ focus?: boolean }`. The form with `pushHistory` and `focus` is deprecated.
+
+## [v0.16.0](https://obsidian.md/changelog/2022-08-30-desktop-v0.16.0/)
+
+_Early access: 2022-08-30. Public: 2022-08-31 (v0.16.1)_
+
+- `Keymap.isModEvent` may return a `PaneType` (`'tab'`, `'split'` or `'window'`) instead of a boolean. Pass the result straight to `getLeaf` or `openLinkText`.
+- `editorViewField` is deprecated in favor of `editorInfoField`.
+
+## [v0.15.5](https://obsidian.md/changelog/2022-07-08-desktop-v0.15.5/)
+
+_Early access: 2022-07-08. Public: 2022-07-22 (v0.15.8)_
+
+- `WorkspaceLeaf#view` can no longer be `null`.
+
+## [v0.15.4](https://obsidian.md/changelog/2022-07-05-desktop-v0.15.4/)
+
+_Early access: 2022-07-05. Public: 2022-07-22 (v0.15.8)_
+
+- `Workspace#getActiveFile` now returns the file of the most recently active `FileView`, so it still works when your sidebar view has focus.
+- New `Workspace#openPopoutLeaf` and `Workspace#moveLeafToPopout`.
+
+## [v0.15.3](https://obsidian.md/changelog/2022-06-17-desktop-v0.15.3/)
+
+_Early access: 2022-06-17. Public: 2022-07-22 (v0.15.8)_
+
+Help for pop-out windows, which have their own `window`, `document` and DOM classes. See [the guide](https://docs.obsidian.md/plugins/guides/pop-out-windows).
+
+- `el.doc` and `el.win` (also on events) give the document and window of an element. New `HTMLElement#onWindowMigrated` runs when an element moves to another window.
+- `el.instanceOf(HTMLElement)` works across windows, where plain `instanceof` did not. (Since 1.16.0, plain `instanceof` works.)
+- New `window-open` and `window-close` events on `Workspace`.
+
+Menus changed too:
+
+- **Breaking:** you can no longer create a `MenuItem` yourself. Use `Menu#addItem`.
+- `View#onPaneMenu` replaces `onHeaderMenu` and `onMoreOptionsMenu`.
+- New `MenuItem#setSection` groups the items of a menu.
+
+## [v0.15.1](https://obsidian.md/changelog/2022-06-15-desktop-v0.15.1/)
+
+_Early access: 2022-06-15. Public: 2022-07-22 (v0.15.8)_
+
+- Sidebar views can now have focus, so `Workspace#splitActiveLeaf` and `Workspace#getUnpinnedLeaf` are deprecated. Use `getLeaf(true)` and `getLeaf(false)`.
+
+## [v0.15.0](https://obsidian.md/changelog/2022-06-14-desktop-v0.15.0/)
+
+_Early access: 2022-06-14. Public: 2022-07-22 (v0.15.8)_
+
+- **Breaking:** CodeMirror 6 was updated from 0.19 to 6.0. If your plugin has editor extensions, update it and set `minAppVersion` to 0.15.0.
+- Pop-out windows arrived, so there can be more than one `document`. New `activeWindow` and `activeDocument` are those of the window in focus.
+- `Workspace#activeLeaf` is deprecated. Use `getActiveViewOfType` to read the current view and `getLeaf` to open something.
+
+## [v0.14.4](https://obsidian.md/changelog/2022-03-31-desktop-v0.14.4/)
+
+_Early access: 2022-03-31. Public: 2022-04-01 (v0.14.5)_
+
+- The global `app` became official. (It was deprecated in 1.3.5 and removed in 1.6.0.)
+
+## [v0.14.3](https://obsidian.md/changelog/2022-03-28-desktop-v0.14.3/)
+
+_Early access: 2022-03-28. Public: 2022-04-01 (v0.14.5)_
+
+- The `Menu` constructor no longer needs `app`.
+- On desktop, plugins may use `<webview>` to embed web pages.
+
+## [v0.13.27](https://obsidian.md/changelog/2022-02-28-desktop-v0.13.27/)
+
+_Early access: 2022-02-28. Public: 2022-03-07 (v0.13.30)_
+
+- New `deleted` event on `MetadataCache`.
+- All Lucide icons are available to plugins, so you no longer need to import `feather-icons`.
+
+## [v0.13.25](https://obsidian.md/changelog/2022-02-18-desktop-v0.13.25/)
+
+_Early access: 2022-02-18. Public: 2022-03-07 (v0.13.30)_
+
+- New `requestUrl` returns the status and headers of a response, and its body as text, JSON or `ArrayBuffer`. `request` returns only the text.
+
+## [v0.13.21](https://obsidian.md/changelog/2022-01-17-desktop-v0.13.21/)
+
+_Early access: 2022-01-17. Public: 2022-01-27 (v0.13.23)_
+
+- New `apiVersion` and `requireApiVersion`. Check the version before you use a newer API, so that your plugin does not crash in an older app.
+
+## [v0.13.20](https://obsidian.md/changelog/2022-01-17-desktop-v0.13.20/)
+
+_Early access: 2022-01-17. Public: 2022-01-27 (v0.13.23)_
+
+- New `editorLivePreviewField` tells an editor extension if Live Preview is on.
+
+## [v0.13.11](https://obsidian.md/changelog/2021-12-17-desktop-v0.13.11/)
+
+_Early access: 2021-12-17. Public: 2021-12-21 (v0.13.14)_
+
+- The `changed` event of `MetadataCache` now passes the file's content and its parsed metadata.
+
+## [v0.13.8](https://obsidian.md/changelog/2021-12-09-desktop-v0.13.8/)
+
+_Early access: 2021-12-09. Public: 2021-12-21 (v0.13.14)_
+
+- CodeMirror 6 is open to plugins: register editor extensions with the new `Plugin#registerEditorExtension`.
+
+## [v0.13.0](https://obsidian.md/changelog/2021-11-10-desktop-v0.13.0/)
+
+_Early access: 2021-11-10. Public: 2021-11-12 (v0.13.2)_
+
+- New `sanitizeHTMLToDom` turns HTML into a safe `DocumentFragment`.
+- New `Vault#append`.
+
+## [v0.12.17](https://obsidian.md/changelog/2021-10-06-desktop-v0.12.17/)
+
+_Early access: 2021-10-06. Public: 2021-10-15 (v0.12.19)_
+
+- New `EditorSuggest`, for suggestions while the user types. It is what the app uses for links, tags and slash commands.
+- New `Keymap.isModEvent` tells if the user wants a new pane (a click with Ctrl or Cmd, or with the middle button).
+- New `editor-change`, `editor-paste` and `editor-drop` events. If you handle a paste or a drop, call `evt.preventDefault()` to tell the other handlers.
+
+## [v0.12.16](https://obsidian.md/changelog/2021-09-14-desktop-v0.12.16/)
+
+_Early access: 2021-09-14. Public: 2021-10-15 (v0.12.19)_
+
+- New `loadPdfJs`, `loadMermaid`, `loadPrism` and `loadMathJax` load the libraries that come with the app, so you do not need to bundle them.
+
+## [v0.12.11](https://obsidian.md/changelog/2021-07-19-desktop-v0.12.11/)
+
+_Early access: 2021-07-19. Public: 2021-07-26 (v0.12.12)_
+
+- New `request` makes HTTP requests without CORS limits.
+
+## [v0.12.6](https://obsidian.md/changelog/2021-06-21-desktop-v0.12.6/)
+
+_Early access: 2021-06-21. Public: 2021-07-07 (v0.12.10)_
+
+- New `editor-menu` event, for adding items to the editor's context menu.
+
+## [v0.12.5](https://obsidian.md/changelog/2021-06-07-desktop-v0.12.5/)
+
+_Public: 2021-06-07_
+
+- New `htmlToMarkdown`.
+
+## [v0.12.2](https://obsidian.md/changelog/2021-05-03-desktop-v0.12.2/)
+
+_Early access: 2021-05-03. Public: 2021-05-10 (v0.12.3)_
+
+- New `editorCallback` and `editorCheckCallback` for commands that need an editor. They can be added to the mobile toolbar.
+- New `Platform`, to check if the app runs on mobile.
+
+## [v0.12.0](https://obsidian.md/changelog/2021-04-19-desktop-v0.12.0/)
+
+_Early access: 2021-04-19. Public: 2021-05-10 (v0.12.3)_
+
+- **Breaking:** `MarkdownRenderChild` now needs a `containerEl` in its constructor.
+- A command whose `checkCallback` returns `false` no longer blocks its hotkey.
+- `CachedMetadata` now has `sections` and `listItems`. A list item has its `parent` and, if it is a task, its status.
+
+## [v0.11.11](https://obsidian.md/changelog/2021-04-01-desktop-v0.11.11/)
+
+_Early access: 2021-04-01. Public: 2021-04-04 (v0.11.13)_
+
+- Use the `Editor` interface and not CodeMirror 5. `Editor` also works on mobile.
+- Run `app.emulateMobile(true)` to test your plugin in mobile mode on desktop.
+
+## [v0.11.0](https://obsidian.md/changelog/2021-02-09-desktop-v0.11.0/)
+
+_Public: 2021-02-09_
+
+- New `App#fileManager`. `renameFile` renames a file and updates the links to it.
+- New `Plugin#registerObsidianProtocolHandler`, for `obsidian://` links.
+- New `Workspace#onLayoutReady`. The callback runs when the layout is ready, or at once if it already is.
+
+## [v0.10.12](https://obsidian.md/changelog/2021-02-01-desktop-v0.10.12/)
+
+_Early access: 2021-02-01. Public: 2021-02-05 (v0.10.13)_
+
+- New `TextFileView`, a base for views that edit a text file. It loads and saves the file for you.
+- New `Plugin#registerMarkdownCodeBlockProcessor` and `debounce`.
+
+## [v0.10.10](https://obsidian.md/changelog/2021-01-25-desktop-v0.10.10/)
+
+_Early access: 2021-01-25. Public: 2021-01-28 (v0.10.11)_
+
+- `Plugin#registerExtensions` makes the app recognize a file extension. With `registerView`, you can add a viewer or an editor for any file type.
+
+## [v0.10.8](https://obsidian.md/changelog/2021-01-11-desktop-v0.10.8/)
+
+_Public: 2021-01-11_
+
+- The `layout-ready` event fires only once, when the app starts, and no longer when the user loads another layout.
+
+## [v0.10.3](https://obsidian.md/changelog/2020-12-29-desktop-v0.10.3/)
+
+_Early access: 2020-12-29. Public: 2021-01-04 (v0.10.6)_
+
+- `Scope#registerKey` was replaced by `Scope#register`.
+
+## [v0.10.2](https://obsidian.md/changelog/2020-12-21-desktop-v0.10.2/)
+
+_Early access: 2020-12-21. Public: 2021-01-04 (v0.10.6)_
+
+- New `quit` event. Add your unfinished work to its `Tasks`, so that the app waits for it before it closes.
+- `MarkdownPostProcessorContext#addChild` ties a component to the rendered Markdown, so it is unloaded together with it.
+
+## [v0.10.0](https://obsidian.md/changelog/2020-12-14-desktop-v0.10.0/)
+
+_Early access: 2020-12-14. Public: 2020-12-16 (v0.10.1)_
+
+- **Breaking:** the `codemirror` event moved from `App` to `Workspace`. `App` no longer has events.
+
+## [v0.9.21](https://obsidian.md/changelog/2020-12-07-desktop-v0.9.21/)
+
+_Early access: 2020-12-07. Public: 2020-12-08 (v0.9.22)_
+
+- The fuzzy search functions `prepareQuery` and `fuzzySearch` are available. (They were removed in 1.7.2. Use `prepareFuzzySearch`.)
+
+## [v0.9.20](https://obsidian.md/changelog/2020-12-02-desktop-v0.9.20/)
+
+_Public: 2020-12-02_
+
+- New `SuggestModal` and `FuzzySuggestModal`.
+
+## [v0.9.16](https://obsidian.md/changelog/2020-11-19-desktop-v0.9.16/)
+
+_Early access: 2020-11-19. Public: 2020-11-21 (v0.9.17)_
+
+- `CachedMetadata` now has `frontmatter`, and there are helpers to parse it, such as `parseFrontMatterTags`.
+- `Workspace#getActiveLeafOfViewType` was renamed to `getActiveViewOfType`, and `Setting#addExtraSetting` to `addExtraButton`.
+
+## [v0.9.7](https://obsidian.md/changelog/2020-10-26-desktop-v0.9.7/)
+
+_Early access: 2020-10-26. Public: 2020-10-30 (v0.9.10)_
+
+- The plugin API arrived, as an alpha.
