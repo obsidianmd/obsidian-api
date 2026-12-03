@@ -462,7 +462,7 @@ declare global {
         /**
          * Gets the computed value of a CSS property of the element.
          * @param property The CSS property.
-         * @param pseudoElement The pseudo-element, e.g. `'::after'`.
+         * @param pseudoElement The pseudo-element, for example, `'::after'`.
          * @example
          * ```ts
          * const element = document.body.createEl('p');
@@ -941,7 +941,7 @@ declare global {
          */
         off<K extends keyof HTMLElementEventMap>(this: HTMLElement, type: K, selector: string, listener: (this: HTMLElement, ev: HTMLElementEventMap[K], delegateTarget: HTMLElement) => any, options?: boolean | AddEventListenerOptions): void;
         /**
-         * Adds a listener for both `click` and `auxclick` (e.g. middle click) events to the element.
+         * Adds a listener for both `click` and `auxclick` (for example, middle click) events to the element.
          * @param listener The listener.
          * @param options The `addEventListener` options.
          */
@@ -2311,7 +2311,7 @@ export class ButtonComponent extends BaseComponent {
      */
     setWarning(): this;
     /**
-     * Style the button as destructive (e.g. for actions that delete data or are
+     * Style the button as destructive (for example, for actions that delete data or are
      * otherwise hard to undo). Compose with {@link setCta} for a destructive
      * primary action.
      * @public
@@ -2698,7 +2698,7 @@ export interface CliData {
  */
 export interface CliFlag {
     /**
-     * Value placeholder (e.g., '<filename>', '<path>'). Omit for boolean flags.
+     * Value placeholder (for example, '<filename>', '<path>'). Omit for boolean flags.
      * @public
      * @since 1.12.2
      */
@@ -3091,7 +3091,7 @@ export class ConfirmationButton extends ButtonComponent {
      */
     setInitialFocus(): this;
     /**
-     * Place the button separately from the main button group (e.g. for a
+     * Place the button separately from the main button group (for example, for a
      * tertiary action that shouldn't sit next to the primary/cancel pair).
      * @public
      * @since 1.13.0
@@ -5618,7 +5618,7 @@ export interface ListItemCache extends CacheItem {
     task?: string | undefined;
     /**
      * Line number of the parent list item (position.start.line).
-     * If this item has no parent (e.g. it's a root level list),
+     * If this item has no parent (for example, it's a root level list),
      * then this value is the negative of the line number of the first list item (start of the list).
      *
      * Can be used to deduce which list items belongs to the same group (item1.parent === item2.parent).
@@ -8592,7 +8592,7 @@ export interface SettingControlBase<V, K extends string = string> {
      * type alone can't constrain.
      *
      * The stored value may already be invalid when the setting is rendered
-     * (e.g. data from a previous version of your plugin). The framework
+     * (for example, data from a previous version of your plugin). The framework
      * runs `validate` once on mount and shows the message if the seeded
      * value fails; it does not modify or replace the stored value. Plugins
      * that need to enforce invariants on stored data should validate again
@@ -8603,7 +8603,7 @@ export interface SettingControlBase<V, K extends string = string> {
     validate?: (value: V) => string | void | Promise<string | void>;
     /**
      * Disables the control. Evaluated on each render, so a function form can
-     * reflect runtime state (e.g. whether another plugin is installed). Call
+     * reflect runtime state (for example, whether another plugin is installed). Call
      * `update()` on the setting tab to re-evaluate after the underlying state
      * changes.
      * @public
@@ -9014,7 +9014,7 @@ export interface SettingDropdownControl<K extends string = string> extends Setti
 
 /**
  * File-path input with a vault file suggester. Persists the selected file's
- * full path including extension (e.g. `folder/note.md`). Resolve the saved
+ * full path including extension (for example, `folder/note.md`). Resolve the saved
  * path with `Vault.getFileByPath()`.
  * @public
  * @since 1.13.0
@@ -10899,7 +10899,7 @@ export class Workspace extends Events {
      * Only works on the desktop app.
      * @param leaf The leaf.
      * @param data The size and position of the popout window.
-     * @throws Error if the app does not support popout windows (i.e. on mobile).
+     * @throws Error if the app does not support popout windows (that is, on mobile).
      * @public
      * @since 0.15.4
      */
