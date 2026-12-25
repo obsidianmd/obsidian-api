@@ -1,0 +1,53 @@
+{
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "$id": "https://raw.githubusercontent.com/obsidianmd/obsidian-api/master/theme-manifest.schema.json",
+    "title": "Obsidian theme manifest",
+    "description": "The `manifest.json` of an Obsidian theme. See https://docs.obsidian.md/Reference/Manifest",
+    "type": "object",
+    "required": [
+        "name",
+        "version",
+        "minAppVersion",
+        "author"
+    ],
+    "properties": {
+        "name": {
+            "description": "The display name of your theme.",
+            "type": "string",
+            "minLength": 1
+        },
+        "version": {
+            "description": "The version of your theme, using Semantic Versioning in the format `x.y.z`.",
+            "type": "string",
+            "pattern": "^\\d+\\.\\d+\\.\\d+$"
+        },
+        "minAppVersion": {
+            "description": "The minimum Obsidian version that your theme requires.",
+            "type": "string",
+            "pattern": "^\\d+\\.\\d+\\.\\d+$"
+        },
+        "author": {
+            "description": "The author's name.",
+            "type": "string",
+            "minLength": 1
+        },
+        "authorUrl": {
+            "description": "A URL to the author's website.",
+            "type": "string",
+            "pattern": "^(https://.+)?$"
+        },
+        "fundingUrl": {
+            "description": "A URL, or an object of labels and URLs, where users can support your project financially.",
+            "type": [
+                "string",
+                "object"
+            ],
+            "pattern": "^(https://.+)?$",
+            "additionalProperties": {
+                "type": "string",
+                "pattern": "^(https://.+)?$"
+            }
+        }
+    },
+    "additionalProperties": false
+}
