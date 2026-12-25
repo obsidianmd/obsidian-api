@@ -4412,7 +4412,7 @@ export class FileManager {
     /**
      * Generate a Markdown link based on the user's preferences.
      * @param file the file to link to.
-     * @param sourcePath where the link is stored in, used to compute relative links.
+     * @param sourcePath The path of the file where the link will be inserted, used to generate relative paths.
      * @param subpath A subpath, starting with `#`, used for linking to headings or blocks.
      * @param alias The display text if it's to be different than the file name. Pass empty string to use file name.
      * @example
@@ -4668,7 +4668,9 @@ export abstract class FileView extends ItemView {
      */
     allowNoFile: boolean;
     /**
-     * The file being viewed.
+     * The file loaded in this view, or `null` if no file is loaded.
+     * It is already the new file when {@link FileView.onLoadFile} is called,
+     * and still the old file when {@link FileView.onUnloadFile} is called.
      * @public
      */
     file: TFile | null;
@@ -4708,14 +4710,16 @@ export abstract class FileView extends ItemView {
     setState(state: any, result: ViewStateResult): Promise<void>;
 
     /**
-     * Called when the file is loaded.
-     * @param file The file.
+     * Called when a file is loaded in this view.
+     * The same view can load several files one after another, for example when the user follows a link.
+     * {@link FileView.onUnloadFile} is called for the old file first.
+     * @param file The file that is loaded.
      * @public
      */
     onLoadFile(file: TFile): Promise<void>;
     /**
-     * Called when the file is unloaded.
-     * @param file The file.
+     * Called when the file is unloaded, before another file is loaded in this view or when the view is closed.
+     * @param file The file that is unloaded.
      * @public
      */
     onUnloadFile(file: TFile): Promise<void>;
@@ -5392,7 +5396,8 @@ export interface ISuggestOwner<T> {
 export abstract class ItemView extends View {
 
     /**
-     * The content element.
+     * The element for the content of the view, below the view header.
+     * Add your content as children of this element.
      * @public
      */
     contentEl: HTMLElement;
@@ -5562,6 +5567,10 @@ export class LinkValue extends StringValue {
 
     /**
      * Create a new LinkValue from wikilink syntax.
+     * @param app The app instance.
+     * @param input The wikilink, including the brackets.
+     * @param sourcePath The path of the file containing the link, used to resolve relative links.
+     * @returns The link, or `null` if `input` does not start with `[[` and end with `]]`.
      * @example
      * parseFromString("[[Welcome|Example Link]]")
      *
@@ -7615,16 +7624,25 @@ export interface Pos {
  * Construct a fuzzy search callback that runs on a target string.
  * Performance may be an issue if you are running the search for more than a few thousand times.
  * If performance is a problem, consider using `prepareSimpleSearch` instead.
+ *
+ * The callback searches only the string you pass to it, not the vault. The characters of the query must
+ * appear in the text in the same order, but they do not have to be adjacent: `hlo` matches `Hello`.
+ * Case and accents are ignored. See {@link SearchResult} for an example.
  * @param query the fuzzy query.
  * @returns A function that runs the search on a text, returning the result or `null` if the text does not match.
+ * An empty query matches every text, with no matched ranges.
  * @public
  */
 export function prepareFuzzySearch(query: string): (text: string) => SearchResult | null;
 
 /**
  * Construct a simple search callback that runs on a target string.
+ *
+ * The callback searches only the string you pass to it, not the vault. Every word of the query must appear
+ * in the text, in any order. Case and accents are ignored. See {@link SearchResult} for an example.
  * @param query the space-separated words.
  * @returns A function that runs the search on a text, returning the result or `null` if the text does not match.
+ * An empty query matches every text, with no matched ranges.
  * @public
  */
 export function prepareSimpleSearch(query: string): (text: string) => SearchResult | null;
@@ -8111,38 +8129,65 @@ export class SearchComponent extends AbstractTextComponent<HTMLInputElement> {
 }
 
 /**
- * A list of matched text ranges.
+ * The parts of a text that match a search query, sorted by position. The ranges do not overlap.
+ * Pass them to {@link renderMatches} to show the text with the matches highlighted.
  * @public
  */
 export type SearchMatches = SearchMatchPart[];
 
 /**
- * Text position offsets within text file. Represents
- * a text range `[fromOffset, toOffset]`.
+ * A text range `[fromOffset, toOffset]`, as offsets in the text that was searched.
+ * `toOffset` is exclusive, so `text.slice(fromOffset, toOffset)` is the matched part.
  * @public
  */
 export type SearchMatchPart = [number, number];
 
 /**
- * A search result.
+ * The result of running a {@link prepareFuzzySearch} or {@link prepareSimpleSearch} callback on one text.
+ * It does not say which text or file it belongs to, so keep that next to the result.
+ * @example
+ * Find the notes with a matching name, and list them with the best match first:
+ * ```ts
+ * interface FileMatch extends SearchResultContainer {
+ *     file: TFile;
+ * }
+ *
+ * const search = prepareFuzzySearch('meeting');
+ * const results: FileMatch[] = [];
+ *
+ * for (const file of this.app.vault.getMarkdownFiles()) {
+ *     const match = search(file.basename);
+ *     if (match) {
+ *         results.push({ file, match });
+ *     }
+ * }
+ *
+ * sortSearchResults(results);
+ *
+ * for (const { file, match } of results) {
+ *     renderResults(this.contentEl.createDiv(), file.basename, match);
+ * }
+ * ```
  * @public
  * @since 0.9.21
  */
 export interface SearchResult {
     /**
-     * The score.
+     * How well the text matches the query. A higher score is a better match. It can be negative,
+     * so use it only to compare results of the same query.
      * @public
      */
     score: number;
     /**
-     * The matched text ranges.
+     * The matched text ranges, used to highlight the matches in the text.
      * @public
      */
     matches: SearchMatches;
 }
 
 /**
- * An object that contains a search result.
+ * An object that contains a search result. Extend it with the item the result belongs to,
+ * such as a file, to sort your items with {@link sortSearchResults}.
  * @public
  * @since 0.9.21
  */
@@ -9529,7 +9574,7 @@ export class SliderComponent extends ValueComponent<number> {
 }
 
 /**
- * Sort search results.
+ * Sort search results by score, with the best match first. The array is sorted in place.
  * @param results The search results.
  * @public
  */
@@ -10553,7 +10598,8 @@ export abstract class View extends Component {
      */
     leaf: WorkspaceLeaf;
     /**
-     * The container element.
+     * The element that holds the whole view. In an {@link ItemView}, it also holds the view header,
+     * so add your content to {@link ItemView.contentEl} instead.
      * @public
      * @since 0.9.7
      */
@@ -10578,7 +10624,9 @@ export abstract class View extends Component {
     constructor(leaf: WorkspaceLeaf);
 
     /**
-     * Called when the view is opened.
+     * Called when the view is opened in its leaf, after `containerEl` is added to the leaf.
+     * Build the content of the view here. The state is not set yet: {@link View.setState} is called
+     * after the returned promise resolves.
      * @public
      * @since 0.9.7
      */
@@ -11073,7 +11121,12 @@ export class Workspace extends Events {
     updateOptions(): void;
 
     /**
-     * Add a context menu to internal file links.
+     * Add the menu items for an internal link, such as "Open in new tab", to a context menu.
+     * @param menu The menu to add the items to.
+     * @param linktext The link text, which can include a subpath, such as `Note#Heading`.
+     * @param sourcePath The path of the file containing the link, used to resolve relative links.
+     * @param leaf The leaf that contains the link.
+     * @returns `true` if items were added to the menu, `false` otherwise.
      * @public
      * @since 0.12.10
      */
