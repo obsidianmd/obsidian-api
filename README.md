@@ -26,6 +26,21 @@ For issues with the API, or to make requests for new APIs, please go to our foru
 - `authorUrl` (optional) a URL to your own website.
 - `fundingUrl` (optional) a link for users to donation to show appreciation and support plugin development.
 
+This package includes a JSON schema of `manifest.json` for plugins and one for themes. To check your plugin's manifest while you edit it in VS Code, add this to `.vscode/settings.json`:
+
+```json
+{
+    "json.schemas": [
+        {
+            "fileMatch": ["/manifest.json"],
+            "url": "./node_modules/obsidian/plugin-manifest.schema.json"
+        }
+    ]
+}
+```
+
+For a theme, use `theme-manifest.schema.json`.
+
 `main.js`
 
 - This is the main entry point of your plugin.
